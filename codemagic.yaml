@@ -1,0 +1,24 @@
+workflows:
+  ios-ipa-build:
+    name: iOS IPA Build (iPhone 12 Pro Max)
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      xcode: latest
+    scripts:
+      - name: Generate iOS runner files if missing
+        script: |
+          flutter create --platforms=ios .
+      - name: Install dependencies
+        script: |
+          flutter pub get
+      - name: Build iOS release (no codesign for artifact/Sideloadly)
+        script: |
+          flutter build ios --release --no-codesign
+      - name: Package .ipa payload
+        script: |
+          mkdir -p build/ios/ipa/Payload
+          cp -r build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
+          cd build/ios/ipa && zip -r SaymanBordroYonetimSistemi_iPhone.ipa Payload
+    artifacts:
+      - build/ios/ipa/SaymanBordroYonetimSistemi_iPhone.ipa
